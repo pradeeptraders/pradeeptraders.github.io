@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Visitors Dashboard – Pradeep Traders</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#167F82;--bar:#00918F;--navy:#16213E;--ink:#1c2433;--mut:#5d6778;--line:#e6ebef;--bg:#f4f7f9;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+header{background:var(--navy);color:#fff}
+.w{max-width:1000px;margin:0 auto;padding:0 18px}
+header .w{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}.brand .lt{background:#fff;border-radius:10px;padding:5px;display:grid;place-items:center}.brand img{height:32px;display:block}
+.brand b{display:block;font-size:16px;letter-spacing:.04em}.brand small{font-size:12px;color:#9fb0d6}
+.site{font-size:13px;color:#cfd8ea;text-decoration:none;border:1px solid rgba(255,255,255,.25);padding:7px 12px;border-radius:10px;white-space:nowrap}
+main{padding:22px 0 40px}
+.demo{background:#fff7e0;border:1px solid #f0d58a;color:#6b5200;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.err{background:#fdecec;border:1px solid #f3b9b9;color:#8a1f1f;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-bottom:16px;display:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.filters button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--mut);padding:9px 16px;border-radius:999px;cursor:pointer}
+.filters button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.kpi.on{border-color:var(--teal);box-shadow:0 0 0 2px rgba(22,127,130,.15)}
+.kpi span{font-size:12.5px;color:var(--mut);display:block}
+.kpi b{font-size:26px;font-weight:700;color:var(--navy);display:block;line-height:1.25;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 20px 14px}
+.ch{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.ch h2{font-size:15px;color:var(--mut);font-weight:500}
+.hero{font-size:42px;font-weight:800;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums}
+.chg{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#eef2f6;color:var(--mut)}
+.chg.up{background:#e6f6ec;color:#17733d}.chg.down{background:#fdecec;color:#a12828}
+.sub{font-size:12.5px;color:var(--mut);margin-bottom:10px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;font-size:12.5px;padding:7px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
+.tip b{font-size:14px}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px;font-size:12.5px;color:var(--mut)}
+.foot a{color:var(--teal);font-weight:600;text-decoration:none}
+details{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-size:13.5px;font-weight:600;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px}td,th{padding:6px 4px;border-top:1px solid var(--line);text-align:left}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.loading{opacity:.45}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.hero{font-size:34px}.kpi b{font-size:22px}.brand small{display:none}}
+</style></head>
+<body>
+<header><div class="w">
+ <div class="brand"><div class="lt"><img src="logo.png" alt=""></div><div><b>PRADEEP TRADERS</b><small>Website visitors dashboard</small></div></div>
+ <a class="site" href="./">View website →</a>
+</div></header>
+<main class="w">
+ <div class="demo" id="demo" hidden>Sample data, not real visitors. The real numbers will appear once visitor counting is switched on.</div>
+ <div class="err" id="err"></div>
+ <div class="filters" role="tablist" aria-label="Period">
+  <button data-p="today" class="on">Today</button><button data-p="week">This week</button><button data-p="month">This month</button><button data-p="year">This year</button>
+ </div>
+ <div class="kpis">
+  <button class="kpi on" data-p="today"><span>Today</span><b id="k-today">–</b></button>
+  <button class="kpi" data-p="week"><span>This week</span><b id="k-week">–</b></button>
+  <button class="kpi" data-p="month"><span>This month</span><b id="k-month">–</b></button>
+  <button class="kpi" data-p="year"><span>This year</span><b id="k-year">–</b></button>
+ </div>
+ <section class="card" id="card">
+  <div class="ch"><div><h2 id="ptitle">Visitors today</h2><div class="hero" id="hero">–</div></div><span class="chg" id="chg">–</span></div>
+  <div class="sub" id="psub"></div>
+  <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+ </section>
+ <details><summary>Show numbers as a table</summary><table id="tbl"></table></details>
+ <div class="foot"><span id="upd">Counts can take up to 4 hours to update.</span><a id="full" href="#">Full details (devices, sources) →</a></div>
+</main>
+<script>
+(function(){
+var GC="https://pradeeptraders.goatcounter.com";
+document.getElementById('full').href=GC;
+var DEMO=/[?&]demo=1/.test(location.search);
+if(DEMO) document.getElementById('demo').hidden=false;
+
+// ---------- dates (India time) ----------
+function nowIST(){var d=new Date();return new Date(d.getTime()+d.getTimezoneOffset()*60000+330*60000);}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var T=nowIST(); T=new Date(T.getFullYear(),T.getMonth(),T.getDate());
+function weekStart(d){var x=new Date(d);var k=(x.getDay()+6)%7;return addDays(x,-k);} // Monday
+var WS=weekStart(T), MS=new Date(T.getFullYear(),T.getMonth(),1), YS=new Date(T.getFullYear(),0,1);
+
+// ---------- data source ----------
+var cache={}, queue=Promise.resolve();
+function seed(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);}
+function demoCount(a,b){var n=0;for(var d=new Date(a);d<=b;d=addDays(d,1)){var w=d.getDay();n+=6+(seed(ymd(d))%14)+(w===0?-3:0)+(w===1?4:0);}return n;}
+function count(a,b){
+ var key=ymd(a)+'_'+ymd(b);
+ if(cache[key]!=null) return Promise.resolve(cache[key]);
+ if(DEMO){cache[key]=demoCount(a,b);return Promise.resolve(cache[key]);}
+ // GoatCounter allows ~4 requests/second, so requests go one at a time
+ var p=queue.then(function(){
+  return fetch(GC+'/counter/TOTAL.json?start='+ymd(a)+'&end='+ymd(b)).then(function(r){
+   if(r.status===404) return 0;
+   if(!r.ok) throw new Error('HTTP '+r.status);
+   return r.json().then(function(j){return parseInt(String(j.count).replace(/[^0-9]/g,''),10)||0;});
+  });
+ }).then(function(v){cache[key]=v;return v;});
+ queue=p.then(function(){return new Promise(function(r){setTimeout(r,300);});},function(){return new Promise(function(r){setTimeout(r,300);});});
+ return p;
+}
+function fmt(n){return n.toLocaleString('en-IN');}
+
+// ---------- periods ----------
+function buckets(p){
+ var out=[];
+ if(p==='today'){ for(var i=6;i>=0;i--){var d=addDays(T,-i);out.push({a:d,b:d,label:i===0?'Today':DOW[d.getDay()],full:d.getDate()+' '+MON[d.getMonth()],cur:i===0});} }
+ else if(p==='week'){ for(var i=0;i<7;i++){var d=addDays(WS,i);out.push({a:d,b:d,label:DOW[d.getDay()],full:DOW[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()],future:d>T,cur:+d===+T});} }
+ else if(p==='month'){ var n=new Date(T.getFullYear(),T.getMonth()+1,0).getDate(); for(var i=1;i<=n;i++){var d=new Date(T.getFullYear(),T.getMonth(),i);out.push({a:d,b:d,label:String(i),full:i+' '+MON[d.getMonth()],future:d>T,cur:+d===+T});} }
+ else { for(var m=0;m<12;m++){var a=new Date(T.getFullYear(),m,1),b=new Date(T.getFullYear(),m+1,0);if(b>T)b=T;out.push({a:a,b:b,label:MON[m],full:MON[m]+' '+T.getFullYear(),future:a>T,cur:m===T.getMonth()});} }
+ return out;
+}
+var P={
+ today:{t:'Visitors today',a:T,b:T,pa:addDays(T,-1),pb:addDays(T,-1),vs:'vs yesterday',sub:'Last 7 days'},
+ week:{t:'Visitors this week',a:WS,b:T,pa:addDays(WS,-7),pb:addDays(T,-7),vs:'vs same days last week',sub:'Monday to Sunday'},
+ month:{t:'Visitors this month',a:MS,b:T,pa:new Date(T.getFullYear(),T.getMonth()-1,1),pb:new Date(T.getFullYear(),T.getMonth()-1,Math.min(T.getDate(),new Date(T.getFullYear(),T.getMonth(),0).getDate())),vs:'vs same days last month',sub:MON[T.getMonth()]+' '+T.getFullYear()+', by day'},
+ year:{t:'Visitors this year',a:YS,b:T,pa:new Date(T.getFullYear()-1,0,1),pb:new Date(T.getFullYear()-1,T.getMonth(),T.getDate()),vs:'vs same period last year',sub:T.getFullYear()+', by month'}
+};
+
+// ---------- chart (single series bars, hover tooltip) ----------
+function draw(bs){
+ var el=document.getElementById('chart'),tip=document.getElementById('tip');
+ var W=Math.max(el.clientWidth,300),H=W<500?190:230,L=34,R=6,Tp=10,B=26,pw=W-L-R,ph=H-Tp-B;
+ var max=Math.max.apply(null,bs.map(function(x){return x.v||0;}).concat([4]));
+ var step=Math.pow(10,Math.floor(Math.log10(max)));var nice=[1,2,2.5,5,10].map(function(m){return m*step;}).find(function(s){return max/s<=4;})||step*10;var top=Math.ceil(max/nice)*nice;
+ var n=bs.length,slot=pw/n,bw=Math.max(3,Math.min(36,slot-2));
+ var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Visitors chart">';
+ for(var g=0;g<=top;g+=nice){var y=Tp+ph-g/top*ph;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e6ebef" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10.5" fill="#7a8494">'+fmt(g)+'</text>';}
+ var every=n>20?Math.ceil(n/10):1;
+ bs.forEach(function(x,i){
+  var cx=L+slot*i+slot/2, v=x.v||0, h=Math.max(v>0?2:0,v/top*ph), y=Tp+ph-h, r=Math.min(4,bw/2,h);
+  var col=x.future?'#e6ebef':(x.cur?'#16213E':'#00918F');
+  if(!x.future&&h>0) s+='<path d="M'+(cx-bw/2)+','+(Tp+ph)+'V'+(y+r)+'Q'+(cx-bw/2)+','+y+' '+(cx-bw/2+r)+','+y+'H'+(cx+bw/2-r)+'Q'+(cx+bw/2)+','+y+' '+(cx+bw/2)+','+(y+r)+'V'+(Tp+ph)+'Z" fill="'+col+'"/>';
+  if(i%every===0||x.cur) s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="10.5" fill="'+(x.cur?'#16213E':'#7a8494')+'" font-weight="'+(x.cur?700:400)+'">'+x.label+'</text>';
+  s+='<rect class="hit" data-i="'+i+'" x="'+(L+slot*i)+'" y="'+Tp+'" width="'+slot+'" height="'+ph+'" fill="transparent"/>';
+ });
+ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(Tp+ph)+'" y2="'+(Tp+ph)+'" stroke="#c9d1da" stroke-width="1"/></svg>';
+ el.querySelector('svg')&&el.removeChild(el.querySelector('svg'));
+ el.insertAdjacentHTML('afterbegin',s);
+ [].forEach.call(el.querySelectorAll('.hit'),function(r){
+  function show(){var x=bs[+r.dataset.i];var cx=(L+slot*(+r.dataset.i)+slot/2)/W*el.clientWidth;var v=x.v||0;var y=(Tp+ph-Math.max(2,v/top*ph))/H*el.clientHeight;
+   tip.innerHTML=x.full+'<br><b>'+(x.future?'–':fmt(v))+'</b> visitors';tip.style.left=Math.min(Math.max(cx,60),el.clientWidth-60)+'px';tip.style.top=y+'px';tip.style.opacity=1;}
+  r.addEventListener('mouseenter',show);r.addEventListener('click',show);r.addEventListener('mouseleave',function(){tip.style.opacity=0;});
+ });
+ var tb='<tr><th>Period</th><th>Visitors</th></tr>'+bs.filter(function(x){return!x.future;}).map(function(x){return'<tr><td>'+x.full+'</td><td>'+fmt(x.v||0)+'</td></tr>';}).join('');
+ document.getElementById('tbl').innerHTML=tb;
+}
+
+var cur='today', bsCur=[];
+function select(p){
+ cur=p;
+ [].forEach.call(document.querySelectorAll('[data-p]'),function(b){b.classList.toggle('on',b.dataset.p===p);});
+ var c=P[p];document.getElementById('ptitle').textContent=c.t;document.getElementById('psub').textContent=c.sub;
+ var card=document.getElementById('card');card.classList.add('loading');
+ var bs=buckets(p);
+ Promise.all([count(c.a,c.b),count(c.pa,c.pb)]).then(function(v){
+  if(cur!==p)return;
+  document.getElementById('hero').textContent=fmt(v[0]);
+  var ch=document.getElementById('chg');
+  if(v[1]===0){ch.textContent=c.vs.replace('vs ','New · ');ch.className='chg';}
+  else{var pc=Math.round((v[0]-v[1])/v[1]*100);ch.textContent=(pc>=0?'▲ ':'▼ ')+Math.abs(pc)+'% '+c.vs;ch.className='chg '+(pc>=0?'up':'down');}
+  return Promise.all(bs.map(function(x){return x.future?Promise.resolve(0):count(x.a,x.b).then(function(v){x.v=v;});}));
+ }).then(function(){if(cur!==p)return;bsCur=bs;draw(bs);card.classList.remove('loading');})
+ .catch(function(e){card.classList.remove('loading');var er=document.getElementById('err');er.style.display='block';
+  er.innerHTML='Could not load visitor numbers ('+e.message+'). Open <a href="'+GC+'">the full stats page</a> instead, or try again later.';});
+}
+[].forEach.call(document.querySelectorAll('[data-p]'),function(b){b.addEventListener('click',function(){select(b.dataset.p);});});
+window.addEventListener('resize',function(){if(bsCur.length)draw(bsCur);});
+// headline numbers for all four periods
+['today','week','month','year'].forEach(function(p){count(P[p].a,P[p].b).then(function(v){document.getElementById('k-'+p).textContent=fmt(v);}).catch(function(){});});
+select('today');
+})();
+</script>
+</body></html>
