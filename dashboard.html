@@ -45,7 +45,7 @@ details{margin-top:14px;background:#fff;border:1px solid var(--line);border-radi
 summary{cursor:pointer;padding:12px 0;font-size:13.5px;font-weight:600;color:var(--navy)}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px}td,th{padding:6px 4px;border-top:1px solid var(--line);text-align:left}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .loading{opacity:.45}
-@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.hero{font-size:34px}.kpi b{font-size:22px}.brand small{display:none}}
+@media(max-width:700px){.brand b{font-size:14px}header .w{height:60px}.site{font-size:12px;padding:6px 10px}.kpis{grid-template-columns:1fr 1fr}.hero{font-size:34px}.kpi b{font-size:22px}.brand small{display:none}}
 </style></head>
 <body>
 <header><div class="w">
@@ -93,9 +93,13 @@ var WS=weekStart(T), MS=new Date(T.getFullYear(),T.getMonth(),1), YS=new Date(T.
 var cache={}, queue=Promise.resolve();
 function seed(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);}
 function demoCount(a,b){var n=0;for(var d=new Date(a);d<=b;d=addDays(d,1)){var w=d.getDay();n+=6+(seed(ymd(d))%14)+(w===0?-3:0)+(w===1?4:0);}return n;}
+var LS='pt_gc_cache_v1', store={};
+try{store=JSON.parse(localStorage.getItem(LS)||'{}')||{};}catch(e){store={};}
+function saveStore(){try{localStorage.setItem(LS,JSON.stringify(store));}catch(e){}}
 function count(a,b){
  var key=ymd(a)+'_'+ymd(b);
  if(cache[key]!=null) return Promise.resolve(cache[key]);
+ if(!DEMO){var hit=store[key],ttl=(b>=T?3600e3:86400e3);if(hit&&Date.now()-hit.t<ttl){cache[key]=hit.v;return Promise.resolve(hit.v);}}
  if(DEMO){cache[key]=demoCount(a,b);return Promise.resolve(cache[key]);}
  // GoatCounter allows ~4 requests/second, so requests go one at a time
  var p=queue.then(function(){
@@ -104,8 +108,8 @@ function count(a,b){
    if(!r.ok) throw new Error('HTTP '+r.status);
    return r.json().then(function(j){return parseInt(String(j.count).replace(/[^0-9]/g,''),10)||0;});
   });
- }).then(function(v){cache[key]=v;return v;});
- queue=p.then(function(){return new Promise(function(r){setTimeout(r,300);});},function(){return new Promise(function(r){setTimeout(r,300);});});
+ }).then(function(v){cache[key]=v;store[key]={v:v,t:Date.now()};saveStore();return v;});
+ queue=queue.then(function(){return new Promise(function(r){setTimeout(r,270);});}); // next request starts 270 ms later (max ~4/second)
  return p;
 }
 function fmt(n){return n.toLocaleString('en-IN');}
@@ -166,18 +170,25 @@ function select(p){
   if(cur!==p)return;
   document.getElementById('hero').textContent=fmt(v[0]);
   var ch=document.getElementById('chg');
-  if(v[1]===0){ch.textContent=c.vs.replace('vs ','New · ');ch.className='chg';}
-  else{var pc=Math.round((v[0]-v[1])/v[1]*100);ch.textContent=(pc>=0?'▲ ':'▼ ')+Math.abs(pc)+'% '+c.vs;ch.className='chg '+(pc>=0?'up':'down');}
-  return Promise.all(bs.map(function(x){return x.future?Promise.resolve(0):count(x.a,x.b).then(function(v){x.v=v;});}));
- }).then(function(){if(cur!==p)return;bsCur=bs;draw(bs);card.classList.remove('loading');})
+  ch.style.display='';
+  if(v[1]===0){ if(v[0]===0){ch.style.display='none';} else {ch.textContent='▲ up from 0 '+c.vs;ch.className='chg up';} }
+  else{var pc=Math.round((v[0]-v[1])/v[1]*100);
+   if(pc===0){ch.textContent='Same as '+c.vs.replace('vs ','');ch.className='chg';}
+   else{ch.textContent=(pc>0?'▲ ':'▼ ')+Math.abs(pc)+'% '+c.vs;ch.className='chg '+(pc>0?'up':'down');}}
+  card.classList.remove('loading'); bsCur=bs; draw(bs);
+  var todo=bs.filter(function(x){return!x.future;}).length, done=0, sub=document.getElementById('psub');
+  function prog(){sub.textContent=c.sub+(done<todo?'  ·  loading '+done+' of '+todo+'…':'');}
+  prog();
+  return Promise.all(bs.map(function(x){return x.future?Promise.resolve(0):count(x.a,x.b).then(function(v){x.v=v;done++;if(cur===p){draw(bs);prog();}});}));
+ }).then(function(){if(cur!==p)return;bsCur=bs;draw(bs);})
  .catch(function(e){card.classList.remove('loading');var er=document.getElementById('err');er.style.display='block';
   er.innerHTML='Could not load visitor numbers ('+e.message+'). Open <a href="'+GC+'">the full stats page</a> instead, or try again later.';});
 }
 [].forEach.call(document.querySelectorAll('[data-p]'),function(b){b.addEventListener('click',function(){select(b.dataset.p);});});
 window.addEventListener('resize',function(){if(bsCur.length)draw(bsCur);});
+select('today');
 // headline numbers for all four periods
 ['today','week','month','year'].forEach(function(p){count(P[p].a,P[p].b).then(function(v){document.getElementById('k-'+p).textContent=fmt(v);}).catch(function(){});});
-select('today');
 })();
 </script>
 </body></html>
